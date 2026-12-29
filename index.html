@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رسالة اليوم</title>
+<meta name="theme-color" content="#0B5D4A">
+<meta name="description" content="قائمة أرقام، ورسالة واحدة كل يوم تفتحها في واتساب وتدوس إرسال بنفسك.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="رسالة اليوم">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<header class="app-head">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H8l-4 3v-4.6A8.5 8.5 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5z"/>
+        <path d="M8.5 11.5l2.4 2.4 4.6-4.6"/>
+      </svg>
+    </div>
+    <div class="brand-txt">
+      <h1>رسالة اليوم</h1>
+      <p id="headSub">رقم واحد كل يوم</p>
+    </div>
+  </div>
+  <div class="progress" id="progress">
+    <div class="bar"><span id="barFill" style="width:0%"></span></div>
+    <div class="nums"><span id="statSent">0</span> اتبعت · <span id="statLeft">0</span> فاضل<span id="statSkipWrap" hidden> · <span id="statSkip">0</span> متخطى</span></div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ اليوم ============ -->
+  <section id="todayCard" class="card today" aria-live="polite"></section>
+
+  <!-- ============ الرسالة ============ -->
+  <section class="card" id="msgCard">
+    <div class="card-head">
+      <h2>الرسالة</h2>
+      <span class="hint" id="msgState">—</span>
+    </div>
+    <textarea id="msgInput" class="txt" rows="5" placeholder="اكتب الرسالة اللي هتبعتها لكل رقم…&#10;&#10;لو عايز تخصّص: اكتب {الاسم} وهيتحول لاسم الشخص اللي في القايمة."></textarea>
+    <div class="row between wrap">
+      <span class="hint">التعديل بيتطبق على الأرقام اللي لسه مستنية بس. اللي اتبعت خلاص مش بيتغير.</span>
+      <button class="btn ghost sm" id="btnMsgSave" type="button">حفظ الرسالة</button>
+    </div>
+    <div class="preview" id="msgPreview" hidden>
+      <div class="preview-head">هتتبعت كده:</div>
+      <div class="preview-body" id="msgPreviewBody"></div>
+    </div>
+  </section>
+
+  <!-- ============ إضافة أرقام ============ -->
+  <section class="card" id="addCard">
+    <div class="card-head">
+      <h2>الأرقام</h2>
+      <span class="hint">الصق قايمة أو ارفع ملف</span>
+    </div>
+    <textarea id="numsInput" class="txt mono" rows="4" placeholder="01060167568&#10;01123456789&#10;أو: 01060167568, أحمد&#10;أو الصق CSV كامل"></textarea>
+    <div class="row gap wrap">
+      <button class="btn primary" id="btnAdd" type="button">ضيف الأرقام</button>
+      <label class="btn ghost file">
+        <input type="file" id="fileInput" accept=".csv,.txt,text/csv,text/plain" hidden>
+        ارفع ملف CSV
+      </label>
+      <button class="btn ghost" id="btnPasteClip" type="button">الصق من الحافظة</button>
+    </div>
+    <p class="hint" id="addReport" hidden></p>
+    <p class="hint">بيتحوّل تلقائي: 0106… ← 20106… ، والمسافات والشرط بتتشال، والمكرر مش بيتضاف تاني.</p>
+  </section>
+
+  <!-- ============ القايمة ============ -->
+  <section class="card" id="listCard">
+    <div class="card-head">
+      <h2>القايمة</h2>
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-filter="all" type="button">الكل</button>
+        <button class="tab" data-filter="pending" type="button">مستني</button>
+        <button class="tab" data-filter="sent" type="button">اتبعت</button>
+        <button class="tab" data-filter="skipped" type="button">متخطى</button>
+      </div>
+    </div>
+    <div id="listBody"></div>
+  </section>
+
+  <!-- ============ أدوات ============ -->
+  <section class="card" id="toolsCard">
+    <div class="card-head"><h2>تذكير ونسخة احتياطية</h2></div>
+
+    <div class="tool">
+      <div>
+        <strong>تذكير يومي في ميعاد تختاره</strong>
+        <p class="hint">التطبيق هيبعتلك إشعار على الفون إن رقم النهاردة مستنيك. الإشعار بيفتح التطبيق على رقم النهاردة على طول.</p>
+      </div>
+      <div class="row gap wrap">
+        <input type="time" id="reminderTime" value="10:00" class="time" aria-label="ميعاد التذكير">
+        <label class="switch">
+          <input type="checkbox" id="reminderOn" checked>
+          <span>التذكير شغال</span>
+        </label>
+      </div>
+      <div class="row gap wrap">
+        <button class="btn primary" id="btnNotifPerm" type="button">فعّل الإشعارات</button>
+        <button class="btn ghost" id="btnNotifTest" type="button">جرّب إشعار دلوقتي</button>
+      </div>
+      <div class="status" id="notifStatus">…</div>
+    </div>
+
+    <div class="tool">
+      <div>
+        <strong>تذكير مضمون بالدقيقة (تقويم الفون)</strong>
+        <p class="hint">لو الإشعارات مقفولة أو مش دقيقة، ده الحل اللي مش بيعتمد على المتصفح: بينزّل موعد يومي في تقويم الفون بمنبه في نفس الميعاد اللي فوق.</p>
+      </div>
+      <div class="row gap">
+        <button class="btn ghost" id="btnIcs" type="button">نزّل تذكير التقويم</button>
+      </div>
+    </div>
+
+    <div class="tool">
+      <div>
+        <strong>نسخة احتياطية</strong>
+        <p class="hint">البيانات كلها على الفون بس. لو مسحت بيانات المتصفح هتضيع، فالنسخة دي بتأمّنك.</p>
+      </div>
+      <div class="row gap">
+        <button class="btn ghost" id="btnBackup" type="button">نزّل نسخة</button>
+        <label class="btn ghost file">
+          <input type="file" id="restoreInput" accept=".json,application/json" hidden>
+          رجّع نسخة
+        </label>
+      </div>
+    </div>
+
+    <div class="tool danger">
+      <div>
+        <strong>مسح كل حاجة</strong>
+        <p class="hint">بيمسح الأرقام والرسالة والتقدّم من الفون. مفيش رجوع بعدها.</p>
+      </div>
+      <button class="btn danger" id="btnWipe" type="button">مسح الكل</button>
+    </div>
+
+    <p class="foot">مفيش سيرفر ومفيش حساب، ومفيش أي إرسال أوتوماتيك. التطبيق بيفتح لك واتساب بالرسالة جاهزة، وانت اللي بتدوس إرسال.</p>
+  </section>
+
+</main>
+
+<div id="toast" class="toast" hidden>
+  <span id="toastTxt"></span>
+  <button id="toastUndo" class="toast-undo" type="button" hidden>تراجع</button>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>
